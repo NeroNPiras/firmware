@@ -11,6 +11,12 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Verify and force-pull submodules
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive
+          ls -la lib/Adafruit-BusIO
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
