@@ -1,0 +1,30 @@
+name: Build Heltec Tracker V2.3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO and Bruce build deps
+        run: pip install platformio requests esptool intelhex
+
+      - name: Compile Bruce for Heltec Wireless Tracker V2.3
+        run: pio run -e heltec-wireless-tracker-v2
+
+      - name: Upload firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: bruce-heltec-tracker-v2
+          path: |
+            Bruce-*.bin
+            .pio/build/heltec-wireless-tracker-v2/firmware.bin
+            .pio/build/heltec-wireless-tracker-v2/bootloader.bin
+            .pio/build/heltec-wireless-tracker-v2/partitions.bin
