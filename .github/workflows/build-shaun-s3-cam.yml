@@ -1,0 +1,80 @@
+name: Build Shaun S3 CAM
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "boards/shaun-s3-cam.ini"
+      - "boards/shaun-s3-cam/**"
+      - "src/core/sd_functions.cpp"
+      - "src/modules/NRF24/nrf_common.cpp"
+      - ".github/workflows/build-shaun-s3-cam.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache PlatformIO toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-s3-cam-${{ hashFiles('platformio.ini', 'boards/shaun-s3-cam.ini') }}
+          restore-keys: |
+            pio-s3-cam-
+
+      - name: Install PlatformIO
+        run: pip install -U platformio
+
+      - name: Compile shaun-s3-cam
+        run: pio run -e shaun-s3-cam
+
+      - name: Verify or create merged binary
+        shell: bash
+        run: |
+          set -e
+          OUT="Bruce-shaun-s3-cam.bin"
+          BUILD_DIR=".pio/build/shaun-s3-cam"
+
+          if [ -f "$OUT" ]; then
+            echo "Found merged binary from Bruce build.py: $OUT"
+          else
+            echo "Merging binaries manually with esptool..."
+            BOOT_APP0=$(find "$HOME/.platformio/packages" -name "boot_app0.bin" | head -n 1)
+            PARTS=(
+              0x0000 "$BUILD_DIR/bootloader.bin"
+              0x8000 "$BUILD_DIR/partitions.bin"
+            )
+            if [ -n "$BOOT_APP0" ]; then
+              PARTS+=(0xe000 "$BOOT_APP0")
+            fi
+            PARTS+=(0x10000 "$BUILD_DIR/firmware.bin")
+
+            pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32s3 merge-bin \
+              -o "$OUT" --flash-mode qio --flash-freq 80m --flash-size 16MB \
+              "${PARTS[@]}" || \
+            pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32s3 merge_bin \
+              -o "$OUT" --flash_mode qio --flash_freq 80m --flash_size 16MB \
+              "${PARTS[@]}"
+          fi
+
+          ls -lh "$OUT" "$BUILD_DIR/firmware.bin"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bruce-shaun-s3-cam
+          if-no-files-found: error
+          path: |
+            Bruce-shaun-s3-cam.bin
+            .pio/build/shaun-s3-cam/firmware.bin
