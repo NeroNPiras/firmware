@@ -59,7 +59,13 @@ bool setupSdCard(uint8_t maxFiles) {
     // avoid unnecessary remounting
     if (sdcardMounted) return true;
     bool result = true;
-#ifdef USE_SD_MMC
+#ifdef USE_SD_MMC     
+SD.setPins(
+        bruceConfigPins.SDCARD_bus.sck,  // CLK (GPIO 39)
+        bruceConfigPins.SDCARD_bus.mosi, // CMD (GPIO 38)
+        bruceConfigPins.SDCARD_bus.miso  // D0  (GPIO 40)
+    );
+
     if (!SD.begin("/sdcard", true, false, BOARD_MAX_SDMMC_FREQ, maxFiles)) {
         sdcardMounted = false;
         result = false;
