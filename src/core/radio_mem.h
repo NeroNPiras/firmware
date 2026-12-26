@@ -41,13 +41,10 @@ constexpr size_t RADIO_BLE_MIN_DMA_BLOCK = 48 * 1024;
 // small, releasing the fence returns the bank to the heap. After that the SDR
 // needs a reboot (it refuses cleanly instead of corrupting the heap).
 #if !defined(LITE_VERSION) && !defined(BRUCE_NO_SDR_JAMMER)
-void sdrBankReleaseForRadio();
-void sdrBankHeapInit();
+constexpr size_t RADIO_BLE_MIN_DMA_BLOCK = 48 * 1024;
 #else
-static inline void sdrBankReleaseForRadio() {}
-static inline void sdrBankHeapInit() {}
+constexpr size_t RADIO_BLE_MIN_DMA_BLOCK = RADIO_WIFI_MIN_DMA_BLOCK; // 15 KB
 #endif
-
 static inline bool radioHasMemForWifi() {
     if (radioLargestDmaBlock() >= RADIO_WIFI_MIN_DMA_BLOCK) return true;
     // Heap looks tight: hand the SDR bank back to the heap before Wi-Fi init
