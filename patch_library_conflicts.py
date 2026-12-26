@@ -6,17 +6,9 @@ print("Patching library conflicts with ESP32 core...")
 
 # List of conflicts: (file_pattern, search_pattern, replace_pattern)
 conflicts = [
-    (
-        ".pio/libdeps/*/ESP8266SAM/src/render.c",
-        r'static void yield\(\)',
-        'static void sam_yield()'
-    ),
-    (
-        ".pio/libdeps/*/ESP8266SAM/src/render.c",
-        r'\byield\(\);',
-        'sam_yield();'
-    ),
-    (
+    ( ".pio/libdeps/*/ESP8266SAM/src/render.c", r'static void yield\([^)]*\)', 'static void __attribute__((unused)) sam_yield(void)' ),
+( ".pio/libdeps/*/ESP8266SAM/src/render.c", r'\b(?:sam_)?yield\(\);', '(void)0;' ),
+
         ".pio/libdeps/*/JPEGDecoder/src/picojpeg.c",
         r'static uint8 init\(void\)',
         'static uint8 picojpeg_init(void)'
