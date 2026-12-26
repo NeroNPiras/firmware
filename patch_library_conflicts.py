@@ -1,4 +1,3 @@
-import os
 import re
 import glob
 
@@ -16,11 +15,12 @@ conflicts = [
         r'\b(?:sam_)?yield\(\);',
         '(void)0;'
     ),
-
+    (
         ".pio/libdeps/*/JPEGDecoder/src/picojpeg.c",
         r'static uint8 init\(void\)',
         'static uint8 picojpeg_init(void)'
     ),
+
     (
         ".pio/libdeps/*/JPEGDecoder/src/picojpeg.c",
         r'\binit\(\);',
